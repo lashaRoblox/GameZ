@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zombie Survival Co-op 2 Players</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-screen" class="screen active">
+        <div class="panel">
+            <h1>ZOMBIE OUTBREAK</h1>
+            <h2>ร่วมมือเอาชีวิตรอดแบบคู่หู Co-op 2 คน</h2>
+            <div class="form-group">
+                <label for="p1-name">ชื่อผู้เล่นคนที่ 1 (Player 1 - สีฟ้า):</label>
+                <input type="text" id="p1-name" placeholder="ระบุชื่อ P1..." value="ผู้รอดชีวิต 1">
+                <small>ควบคุม: W, A, S, D | ยิงโจมตีด้วยปุ่ม: E</small>
+            </div>
+            <div class="form-group">
+                <label for="p2-name">ชื่อผู้เล่นคนที่ 2 (Player 2 - สีส้ม):</label>
+                <input type="text" id="p2-name" placeholder="ระบุชื่อ P2..." value="ผู้รอดชีวิต 2">
+                <small>ควบคุม: ปุ่มลูกศร ↑ ↓ ← → | ยิงโจมตีด้วยปุ่ม: K</small>
+            </div>
+            <button id="start-btn" class="btn">เข้าสู่สมรภูมิเกม</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="ui-overlay">
+            <div class="stat-box">
+                <span class="label">รอบเวฟ:</span>
+                <span id="ui-wave" class="val">1/15</span>
+            </div>
+            <div class="stat-box">
+                <span class="label">เวลาที่ใช้:</span>
+                <span id="ui-timer" class="val">0.0 วินาที</span>
+            </div>
+            <div class="stat-box">
+                <span class="label">การกำจัดรวม:</span>
+                <span id="ui-kills" class="val">0 ตัว</span>
+            </div>
+        </div>
+        
+        <div id="players-status">
+            <div id="p1-hud" class="hud flex-1">
+                <div class="hud-name" id="hud-p1-name">Player 1</div>
+                <div class="hp-bar-container"><div id="p1-hp" class="hp-bar bg-p1"></div></div>
+                <div id="p1-respawn" class="respawn-txt"></div>
+            </div>
+            <div id="p2-hud" class="hud flex-1">
+                <div class="hud-name" id="hud-p2-name">Player 2</div>
+                <div class="hp-bar-container"><div id="p2-hp" class="hp-bar bg-p2"></div></div>
+                <div id="p2-respawn" class="respawn-txt"></div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="1024" height="600"></canvas>
+    </div>
+
+    <div id="upgrade-screen" class="screen">
+        <div class="panel max-w-lg">
+            <h2 class="text-green">จบคลื่นซอมบี้! เลือกการอัปเกรดอาวุธ</h2>
+            <p style="text-align:center; color:#a0aec0;">ผู้เล่นทั้งคู่ต้องเลือกสิทธิประโยชน์ 1 ข้อ เพื่อเข้าสู่เวฟถัดไป</p>
+            
+            <div class="upgrade-row">
+                <div class="player-upgrade-box">
+                    <h3 id="upgrade-p1-title" class="color-p1">P1 เลือกอัปเกรด</h3>
+                    <button class="upgrade-btn p1-opt" data-player="1" data-type="hp">เพิ่มเลือดสูงสุด (+50 HP)</button>
+                    <button class="upgrade-btn p1-opt" data-player="1" data-type="dmg">เพิ่มพลังโจมตี (+5 DMG)</button>
+                    <button class="upgrade-btn p1-opt" data-player="1" data-type="spd">เพิ่มความเร็วเดิน (+0.6)</button>
+                </div>
+                <div class="player-upgrade-box">
+                    <h3 id="upgrade-p2-title" class="color-p2">P2 เลือกอัปเกรด</h3>
+                    <button class="upgrade-btn p2-opt" data-player="2" data-type="hp">เพิ่มเลือดสูงสุด (+50 HP)</button>
+                    <button class="upgrade-btn p2-opt" data-player="2" data-type="dmg">เพิ่มพลังโจมตี (+5 DMG)</button>
+                    <button class="upgrade-btn p2-opt" data-player="2" data-type="spd">เพิ่มความเร็วเดิน (+0.6)</button>
+                </div>
+            </div>
+            <div id="upgrade-waiting" style="text-align: center; margin-top: 15px; color:#ff4a4a; font-weight:bold;"></div>
+        </div>
+    </div>
+
+    <div id="leaderboard-screen" class="screen">
+        <div class="panel max-w-xl">
+            <h1 id="end-title">จบเกมการแข่งขัน</h1>
+            <div class="score-summary">
+                <p>ผู้เล่น: <span id="end-players" class="text-white">-</span></p>
+                <p>รอบคลื่นที่รอดชีวิต: <span id="end-wave" class="text-green">-</span></p>
+                <p>จำนวนที่กำจัดได้รวม: <span id="end-kills" class="text-red">- ตัว</span></p>
+                <p>เวลาเดินทางรวมทั้งสิ้น: <span id="end-time" class="text-blue">- วินาที</span></p>
+            </div>
+            
+            <h2 style="margin-top: 25px; border-bottom: 2px solid #2d3748; padding-bottom: 8px;">📊 กระดานคะแนนผู้นำสูงสุด (Real-time)</h2>
+            <div class="table-scroll">
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>อันดับ</th>
+                            <th>คู่หูนักรบ</th>
+                            <th>เวฟสูงสุด</th>
+                            <th>จำนวนคิล</th>
+                            <th>เวลาที่ใช้</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <tr><td colspan="5" style="text-align:center;">กำลังโหลดข้อมูลทำเนียบกระดานอันดับ...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <button id="restart-btn" class="btn" style="margin-top: 20px;">กลับไปหน้าหลัก</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
